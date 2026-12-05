@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060a13">
+<link rel="icon" href="./logo.png" type="image/png">
+<title>Web Store · غير متصل</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#060a13;color:#e9f1ff;font:15px/1.7 system-ui,Tahoma,Arial,sans-serif;text-align:center;padding:24px}
+img{width:84px;height:84px;border-radius:20px;background:#fff}
+h1{font-size:21px;margin:14px 0 6px}
+.muted{color:#8ea3c7}
+a.btn{display:inline-block;margin:6px;padding:10px 18px;border-radius:10px;background:#2f8cff;color:#fff;text-decoration:none}
+@media(prefers-color-scheme:light){body{background:#fff;color:#2b0b0e}.muted{color:#8f5a60}a.btn{background:#e0303a}}
+</style>
+</head>
+<body>
+<main>
+  <img src="./logo.png" alt="">
+  <h1>أنت غير متصل بالإنترنت</h1>
+  <p class="muted">ما نقدر نحمّل المتجر الآن. آخر نسخة محفوظة بتظهر لما ترجع الشبكة أو تفتح المتجر من جديد.</p>
+  <a class="btn" href="./">إعادة المحاولة</a>
+  <a class="btn" href="./#library">مكتبتي</a>
+</main>
+<script>
+if (navigator.onLine) location.replace('./');
+addEventListener('online', () => location.replace('./'));
+</script>
+</body>
+</html>
