@@ -400,25 +400,47 @@ function publishPage(){
  setOtherCategoryUi('#publishForm','publishOtherWrap');let uploaded='',screenshots=[];const refresh=()=>{const f=$('#publishForm');$('#previewName').textContent=f.elements.name.value||t('previewName');$('#previewDesc').textContent=f.elements.description.value||t('previewDesc');const words=parseKeywords(f.elements.keywords.value);$('#keywordCounter').textContent=words.length+' / 20 '+t('keywordCount');$('#keywordCounter').classList.toggle('over-limit',words.length>20||words.some(w=>w.length>40));f.elements.keywords.setCustomValidity(words.length>20?t('keywordsLimit'):words.some(w=>w.length>40)?t('keywordLength'):'');$('#keywordPreview').innerHTML=words.map(w=>`<span class="badge">${esc(w)}</span>`).join('');const value=uploaded||url(f.elements.icon.value);$('#previewIcon').src=value||'./logo.png';$('#iconPreview').src=value||'./logo.png';if($('#previewMonetization'))$('#previewMonetization').textContent=t(f.elements.monetization.value==='free'?'monFree':({'external':'monExternal','ads':'monAds','subscription':'monSubscription','in_app':'monInApp','unknown':'monUnknown'}[f.elements.monetization.value]||'monUnknown'));};$('#publishForm').oninput=refresh;$('#appIconFile').onchange=async e=>{try{uploaded=await compress(e.target.files[0],256);$('#appIconFileName').textContent=e.target.files[0]?.name||t('noImageSelected');$('#publishForm [name=icon]').value='';refresh();}catch(e){toast(errorMessage(e));}};$('#publishForm [name=icon]').oninput=()=>{uploaded='';refresh();};$('#publishForm [name=privacyPolicy]').required=false;$('#publishForm [name=developerWebsite]').required=false;$('#screenshotsFile').onchange=async e=>{try{const files=[...e.target.files];if(files.length>5)throw Error(t('screenshotLimit'));screenshots=await Promise.all(files.map(compressScreenshot));if(screenshots.reduce((n,x)=>n+x.length,0)>750000)throw Error(t('screenshotTooLarge'));$('#screenshotPreview').innerHTML=screenshots.map(src=>`<span class="screenshot-thumb"><img src="${image(src)}" alt=""></span>`).join('');}catch(err){screenshots=[];e.target.value='';toast(errorMessage(err));}};form('#publishForm',async b=>{if(!requireAuth())return;const appURL=url(b.url),appIcon=uploaded||url(b.icon);if(!appURL)throw Error('HTTPS URL required');if(!appIcon)throw Error(t('appIcon'));const keywords=checkedKeywords(b.keywords),id=key('developerApps/'+S.user.id),nameClaim=await claimAppName(b.name.trim(),id,S.user.id),nameKey=nameClaim.normalized;const devName=b.developerName.trim()||S.user.name||'Developer',baseApp={...(keywords.length?{keywords}:{}),...(screenshots.length?{screenshots}:{}),name:b.name.trim(),developer:devName,verifiedDeveloper:!!S.user.verified,nameKey,url:appURL,icon:appIcon,description:b.description.trim(),category:b.category,categoryLabel:b.category==='other'?b.otherCategory.trim():'',monetization:b.monetization||'unknown',version:b.version.trim(),versionHistory:[{version:b.version.trim()||'1.0.0',notes:'الإصدار الأول',createdAt:Date.now()}],requirements:b.requirements.trim(),privacyPolicy:url(b.privacyPolicy),developerWebsite:url(b.developerWebsite),createdAt:FB.serverTimestamp()},a={...baseApp,status:'approved',reviewNote:''},pub={...baseApp,owner:S.user.id};try{await patch({['appOwners/'+id]:S.user.id,['developerApps/'+S.user.id+'/'+id]:a,['catalog/'+id]:pub,['users/'+S.user.id+'/role']:'developer'});S.user={...S.user,role:'developer'};shell();}catch(e){await releaseAppName(a.name,id,S.user.id);throw e;}await ownNotice(id,t('submitted'),a.name);toast(t('submitted'));navigate('myapps');});}
 
 function detailsPage(a){details(a);const body=$('#dialogBody'),page=document.createElement('section'),back=document.createElement('a');page.className='panel app-details-page';back.className='button ghost';back.href='#store';back.textContent=t('backStore');page.appendChild(back);while(body.firstChild)page.appendChild(body.firstChild);$('#main').replaceChildren(page);close();window.scrollTo({top:0,behavior:'auto'});}
-function deleteOwnApp(a){
+async function buildPermanentAppDeletion(appId,owner,appData,isAdmin=false){
+ const changes={};
+ // حذف السجل المنشور ونسخة المطور نهائيًا.
+ changes['catalog/'+appId]=null;
+ changes['developerApps/'+owner+'/'+appId]=null;
+ const name=appData?.name||'';
+ if(name)changes['appNameIndex/'+appNameIndexKey(name,appId)]=null;
+ const updates=await read('appUpdates/'+owner).catch(()=>({}));
+ if(isAdmin){
+  changes['appOwners/'+appId]=null;
+  changes['appMetrics/'+appId]=null;
+  changes['appDownloads/'+appId]=null;
+  changes['settings/featuredApps/'+appId]=null;
+  const [ratings,reports,libraries]=await Promise.all([
+   read('ratings/'+appId).catch(()=>({})),read('reports').catch(()=>({})),read('library').catch(()=>({}))
+  ]);
+ for(const u of list(updates))if(u.appId===appId)changes['appUpdates/'+owner+'/'+u.id]=null;
+ if(isAdmin){
+  for(const uid of Object.keys(ratings||{}))changes['ratings/'+appId+'/'+uid]=null;
+  for(const [uid,userReports] of Object.entries(reports||{}))for(const report of list(userReports))if(report.appId===appId)changes['reports/'+uid+'/'+report.id]=null;
+  for(const [uid,userLibrary] of Object.entries(libraries||{}))if(userLibrary?.[appId])changes['library/'+uid+'/'+appId]=null;
+ }
+ }
+ return changes;
+}
+async function deleteOwnApp(a){
  if(!a||!requireAuth())return;
- modal(`<h2>${t('deleteMineTitle')}</h2><p><b>${esc(a.name)}</b></p><p class="muted">${t('deleteMineHint')}</p><form id="deleteOwnForm"><p class="form-error" role="alert"></p><div class="actions"><button type="submit" class="danger">${t('deleteMine')}</button><button type="button" id="cancelDeleteOwn">${t('cancel')}</button></div></form>`);
+ modal(`<h2>${t('deleteMineTitle')}</h2><p><b>${esc(a.name)}</b></p><p class="muted">سيتم حذف التطبيق نهائيًا من المتجر ولوحة المطور وسجلاته المرتبطة. لا يمكن التراجع عن الحذف.</p><form id="deleteOwnForm"><p class="form-error" role="alert"></p><div class="actions"><button type="submit" class="danger">حذف نهائي</button><button type="button" id="cancelDeleteOwn">${t('cancel')}</button></div></form>`);
  $('#cancelDeleteOwn').onclick=close;
  form('#deleteOwnForm',async button=>{
   if(!requireAuth())return;
-  const path='developerApps/'+S.user.id+'/'+a.id;
+  const owner=S.user.id,path='developerApps/'+owner+'/'+a.id;
   const owned=await read(path);
-  if(!owned||owned.status==='deleted')throw Error(t('notOwner'));
+  if(!owned)throw Error(t('notOwner'));
   const published=await read('catalog/'+a.id);
-  if(published&&published.owner!==S.user.id)throw Error(t('notOwner'));
-  const changes={
-   [path+'/status']:'deleted',
-   ['catalog/'+a.id]:null
-  };
+  if(published&&published.owner!==owner)throw Error(t('notOwner'));
+  const changes=await buildPermanentAppDeletion(a.id,owner,owned);
   await patch(changes);
-  await releaseAppName(owned.name||a.name,a.id,S.user.id);
   S.apps=S.apps.filter(x=>x.id!==a.id);
-  close();toast(t('deletedDone'));
+  if(S.library)delete S.library[a.id];
+  close();toast('تم حذف التطبيق نهائيًا');
   if(location.hash==='#myapps')await route('myapps');else await route();
  });
 }
@@ -467,7 +489,13 @@ const noticeRows=list(announcements).sort((a,b)=>b.createdAt-a.createdAt).map(n=
  
  $('#refreshAdmin').onclick=route;$('#clearReports')?.addEventListener('click',async()=>{if(!confirm(t('confirmClearReports')))return;try{const changes={};for(const r of issues)changes['reports/'+r.owner+'/'+r.id]=null;if(Object.keys(changes).length)await patch(logChange(changes,'clear_reports','all'));toast(t('done'));route();}catch(e){toast(errorMessage(e));}});document.querySelectorAll('[data-verification-details]').forEach(b=>b.onclick=()=>{const v=verificationData?.[b.dataset.verificationDetails],u=users?.[b.dataset.verificationDetails]||{};if(!v)return;modal(`<h2>${t('verificationRequests')}</h2><div class="details-top"><img class="app-icon" src="${image(v.photo)}" alt=""><div><b>${esc(v.legalName||'')}</b><br><small>${esc(u.email||'')}</small></div></div><p>الاسم في الحساب: ${esc(u.name||'—')}</p><p>العمر: ${esc(v.age||'—')}</p><p>الهاتف: ${esc(v.phone||'—')}</p><p>موافقة ولي الأمر: ${v.guardianConsent?'نعم':'لا'}</p><p>حالة الحساب الحالية: ${u.verified?'موثق':'غير موثق'}</p><p>حالة الطلب: ${esc(v.status||'pending')}</p><p>تاريخ الطلب: ${v.createdAt?esc(new Date(v.createdAt).toLocaleString('ar')):'—'}</p>`);});document.querySelectorAll('[data-admin-app]').forEach(button=>button.onclick=()=>{const app=allApps?.[button.dataset.adminOwner]?.[button.dataset.adminApp];if(!app)return toast('تعذر تحميل بيانات التطبيق');const owner=users?.[button.dataset.adminOwner]||{};const keys=Array.isArray(app.keywords)?app.keywords:Object.values(app.keywords||{});modal(`<h2>${esc(app.name||'التطبيق')}</h2><div class="details-top"><img class="app-icon" src="${image(app.icon)}" alt=""><div><b>${esc(app.developer||owner.name||button.dataset.adminOwner)}</b><br><small>${esc(owner.email||'')}</small></div></div><p class="detail-description">${esc(app.description||'')}</p><p><b>الرابط:</b> <a href="${esc(url(app.url))}" target="_blank" rel="noopener noreferrer">${esc(app.url||'')}</a></p><p><b>الفئة:</b> ${esc(app.categoryLabel||app.category||'')}</p><p><b>الإصدار:</b> ${esc(app.version||'—')}</p><p><b>الكلمات المفتاحية:</b> ${keys.map(esc).join('، ')||'—'}</p><p><b>معرّف الناشر:</b> <code>${esc(button.dataset.adminOwner)}</code></p><div class="actions"><button id="adminOpenPublisher">عرض تطبيقات الناشر</button><a class="button" href="#details/${encodeURIComponent(button.dataset.adminApp)}">صفحة التطبيق</a></div>`);$('#adminOpenPublisher').onclick=()=>{close();openPublisherPage(owner.name||app.developer||'Web Store');};});form('#storeSettings',async b=>{await patch(logChange({settings:{name:b.name.trim(),tagline:b.tagline.trim()}},'store_settings','settings'));toast(t('done'));});
  document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=async()=>{const kind=b.dataset.kind,confirmKey=kind==='announcement'?'confirmDeleteNotice':kind==='rating'?'confirmDeleteRating':'confirm';if(!confirm(t(confirmKey)))return;b.disabled=true;try{const kind=b.dataset.kind,id=b.dataset.id,owner=b.dataset.owner,value=b.dataset.value;let changes={};
-  if(kind==='delete'){changes['appOwners/'+id]=owner;changes['catalog/'+id]=null;changes['developerApps/'+owner+'/'+id+'/status']='blocked';changes['developerApps/'+owner+'/'+id+'/reviewNote']=S.lang==='ar'?'حُذف من المتجر بواسطة الإدارة':'Removed by administrator';Object.assign(changes,noticeChanges(owner,id,S.lang==='ar'?'إزالة تطبيق':'App removed',allApps?.[owner]?.[id]?.name||id));}
+  if(kind==='delete'){
+    if(!S.user?.isAdmin)throw Error(t('permission'));
+    const appData=await read('developerApps/'+owner+'/'+id)||await read('catalog/'+id);
+    if(!appData)throw Error('App not found');
+    changes=await buildPermanentAppDeletion(id,owner,appData,true);
+    changes['auditLog/'+key('auditLog')]={actor:S.user.id,action:'permanently_delete_app',target:id,createdAt:FB.serverTimestamp()};
+  }
 
 
   if(kind==='app'){
