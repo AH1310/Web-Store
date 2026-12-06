@@ -335,117 +335,23 @@ async function launchApp(a){
  if(S.user&&!S.user.banned){try{const synced=await setLibraryEntry(S.user.id,a.id,true);if($('#viewerSave'))$('#viewerSave').textContent=t('savedLibrary');if(!synced)toast(t('libraryLocalSaved'));}catch{toast(t('viewerSavedError'));}}
 }
 
-
 function renderViewer(a){
  prepareAppInstallManifest(a);
- const source=url(a.url);
- if(!source)throw Error(t('appUnavailable'));
-
+ const source=url(a.url);if(!source)throw Error(t('appUnavailable'));
  document.body.classList.add('viewing-app');
-
  const domain=new URL(source).hostname;
- const shareUrl=location.origin+location.pathname+'#app/'+encodeURIComponent(a.id);
-
- $('#main').innerHTML=`
- <section class="app-viewer" id="viewerShell">
-  <div class="viewer-toolbar">
-   <div class="viewer-identity">
-    <img src="${image(a.icon)}" alt="">
-    <div>
-     <b>${esc(a.name)}</b>
-     <small title="${t('originalURL')}">${esc(domain)}</small>
-    </div>
-   </div>
-   <div class="actions">
-    <button type="button" id="viewerReload" title="تحديث" aria-label="تحديث">↻</button>
-    <button type="button" id="viewerFullscreen" title="ملء الشاشة" aria-label="ملء الشاشة">⛶</button>
-    <button type="button" id="viewerShare" title="مشاركة" aria-label="مشاركة">↗</button>
-   </div>
-  </div>
-
-  <div class="viewer-stage" id="viewerStage">
-   <iframe id="appFrame"
-    title="${esc(a.name)}"
-    src="${esc(source)}"
-    sandbox="allow-scripts allow-forms allow-same-origin allow-downloads"
-    allow="camera 'none'; microphone 'none'; geolocation 'none'"
-    referrerpolicy="no-referrer"></iframe>
-  </div>
-
-  <div class="viewer-footer">
-   <div>
-    <span id="viewerStatus" role="status">${t('viewerLoading')}</span>
-    <p>${t('viewerHelp')}</p>
-   </div>
-   <div class="viewer-extra-actions">
-    <button type="button" class="button primary" id="viewerOpenInside">فتح داخل المتجر</button>
-    <a class="button ghost" href="${esc(source)}" target="_blank" rel="noopener noreferrer">${t('openOutside')} ↗</a>
-   </div>
-  </div>
- </section>`;
-
- const frame=$('#appFrame');
- const shell=$('#viewerShell');
-
- frame.onload=()=>{
-  const status=$('#viewerStatus');
-  if(status)status.textContent=t('viewer');
- };
-
- frame.onerror=()=>{
-  const status=$('#viewerStatus');
-  if(status)status.textContent=t('viewerFailed');
- };
-
- // تحديث التطبيق
- $('#viewerReload').onclick=()=>{
-  const status=$('#viewerStatus');
-  if(status)status.textContent=t('viewerLoading');
-  frame.src=source;
- };
-
- // ملء الشاشة
- $('#viewerFullscreen').onclick=async()=>{
-  try{
-   if(document.fullscreenElement){
-    await document.exitFullscreen();
-   }else{
-    await shell.requestFullscreen();
-   }
-  }catch(e){
-   toast(t('failed'));
-  }
- };
-
- // فتح التطبيق داخل المتجر
- $('#viewerOpenInside').onclick=()=>{
-  frame.focus();
-  frame.scrollIntoView({behavior:'smooth',block:'center'});
- };
-
- // مشاركة التطبيق
- $('#viewerShare').onclick=async()=>{
-  try{
-   if(navigator.share){
-    await navigator.share({
-     title:a.name||'Web Store',
-     text:'شاهد هذا التطبيق على Web Store',
-     url:shareUrl
-    });
-   }else{
-    await navigator.clipboard.writeText(shareUrl);
-    toast('تم نسخ رابط التطبيق');
-   }
-  }catch(e){
-   if(e.name!=='AbortError'){
-    toast('تعذرت المشاركة أو نسخ الرابط');
-   }
-  }
- };
+ $('#main').innerHTML=`<section class="app-viewer" id="viewerShell"><div class="viewer-toolbar"><div class="viewer-identity"><img src="${image(a.icon)}" alt=""><div><b>${esc(a.name)}</b><small title="${t('originalURL')}">${esc(domain)}</small></div></div><div class="actions"><button id="viewerReload" title="${t('reloadApp')}" aria-label="${t('reloadApp')}">↻</button><button id="viewerFullscreen" title="${t('fullScreen')}" aria-label="${t('fullScreen')}">⛶</button></div></div><div class="viewer-stage"><iframe id="appFrame" title="${esc(a.name)}" src="${esc(source)}" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads" allow="camera 'none'; microphone 'none'; geolocation 'none'" referrerpolicy="no-referrer"></iframe></div><div class="viewer-footer"><div><span id="viewerStatus" role="status">${t('viewerLoading')}</span><p>${t('viewerHelp')}</p></div><div class="viewer-extra-actions"><a class="button ghost" href="${esc(source)}" target="_blank" rel="noopener noreferrer">${t('openOutside')} ↗</a></div></div></section>`;
+ const frame=$('#appFrame');frame.onload=()=>{if($('#viewerStatus'))$('#viewerStatus').textContent=t('viewer');};frame.onerror=()=>{if($('#viewerStatus'))$('#viewerStatus').textContent=t('viewerFailed');};
+ $('#viewerReload').onclick=()=>{if($('#viewerStatus'))$('#viewerStatus').textContent=t('viewerLoading');frame.src=source;};
+ $('#viewerFullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#viewerShell').requestFullscreen();}catch{toast(t('failed'));}};
 }
+function featureStrip(){return `<div class="feature-strip">${[['library','f1','f1s'],['star','f2','f2s'],['shield','f3','f3s']].map(x=>`<div><i>${icon(x[0])}</i><div><b>${t(x[1])}</b><p>${t(x[2])}</p></div></div>`).join('')}</div>`;}
 
-function featureStrip(){
- return `<div class="feature-strip">${[['library','f1','f1s'],['star','f2','f2s'],['shield','f3','f3s']].map(x=>`<div><i>${icon(x[0])}</i><div><b>${t(x[1])}</b><p>${t(x[2])}</p></div></div>`).join('')}</div>`;
+function featuredAppsMarkup(){
+ const selected=S.settings?.featuredApps||{};
+ const ids=Object.keys(selected).filter(id=>selected[id]);
+ const featured=ids.map(id=>S.apps.find(a=>a.id===id)).filter(Boolean);
+ return featured.length?`<section class="featured-section"><div class="section-head"><h2>اختيارات إدارة المتجر</h2><span class="badge">مميز</span></div>${cards(featured.slice(0,12))}</section>`:'';
 }
 
 function featuredAppsMarkup(){
