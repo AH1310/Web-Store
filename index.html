@@ -359,12 +359,13 @@ function renderViewer(a){
     </div>
    </div>
 
-   <div class="actions">
+ <div class="actions">
+    <button id="viewerBack" type="button" title="رجوع لصفحة التطبيق" aria-label="رجوع لصفحة التطبيق">←</button>
     <button id="viewerReload" type="button" title="تحديث" aria-label="تحديث">↻</button>
     <button id="viewerFullscreen" type="button" title="ملء الشاشة" aria-label="ملء الشاشة">⛶</button>
     <button id="viewerShare" type="button" title="مشاركة" aria-label="مشاركة">↗</button>
-   </div>
-  </div>
+</div>
+</div>
 
   <div class="viewer-stage" id="viewerStage">
    <iframe
@@ -400,7 +401,13 @@ function renderViewer(a){
 
  const frame=$('#appFrame');
  const stage=$('#viewerStage');
- const shell=$('#viewerShell');
+ const shell=$('#viewerShell'); 
+  // الرجوع لصفحة تفاصيل التطبيق
+$('#viewerBack').onclick=()=>{
+ document.body.classList.remove('viewing-app');
+ location.hash='#details/'+encodeURIComponent(a.id);
+ route();
+};
 
  frame.onload=()=>{
   if($('#viewerStatus'))
