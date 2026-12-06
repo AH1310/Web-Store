@@ -407,7 +407,7 @@ $('#refreshAdmin').onclick=route;$('#clearReports')?.addEventListener('click',as
   b.disabled=false;
  }});
 }                                                                                                                                                                                                                                                                
-                                                                                                                                                                                                                                                                
+ function navigate(page){                                                                                                                                                                                                                                                              
  const allowed=['store','library','developer','myapps','profile','about','admin','help','install-steps'];
  if(!allowed.includes(page)&&!/^app\/[-A-Za-z0-9_]+$/.test(page))return;
  const hash='#'+page;
