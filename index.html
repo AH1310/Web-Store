@@ -474,12 +474,7 @@ function renderViewer(a){
 
 function featureStrip(){return `<div class="feature-strip">${[['library','f1','f1s'],['star','f2','f2s'],['shield','f3','f3s']].map(x=>`<div><i>${icon(x[0])}</i><div><b>${t(x[1])}</b><p>${t(x[2])}</p></div></div>`).join('')}</div>`;}
 
-function featuredAppsMarkup(){
- const selected=S.settings?.featuredApps||{};
- const ids=Object.keys(selected).filter(id=>selected[id]);
- const featured=ids.map(id=>S.apps.find(a=>a.id===id)).filter(Boolean);
- return featured.length?`<section class="featured-section"><div class="section-head"><h2>اختيارات إدارة المتجر</h2><span class="badge">مميز</span></div>${cards(featured.slice(0,12))}</section>`:'';
-}
+
 
 function featuredAppsMarkup(){
  const selected=S.settings?.featuredApps||{};
