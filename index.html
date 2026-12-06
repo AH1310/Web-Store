@@ -149,7 +149,11 @@ async function write(path,value){const f=await firebase();return f.set(f.ref(f.d
 function flattenPatch(changes){
  const flat={};
  const add=(path,value)=>{
-  if(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length){
+  // Firebase Realtime Database server values (for example {'.sv':'timestamp'})
+  // are atomic leaf values, not nested paths. Keep them intact for update().
+  if(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===1&&Object.prototype.hasOwnProperty.call(value,'.sv')){
+   flat[path]=value;
+  }else if(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length){
    for(const [key,child] of Object.entries(value))add(path+'/'+key,child);
   }else flat[path]=value;
  };
