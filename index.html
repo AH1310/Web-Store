@@ -297,39 +297,117 @@ const noticeRows=list(announcements).sort((a,b)=>b.createdAt-a.createdAt).map(n=
 $('#refreshAdmin').onclick=route;$('#clearReports')?.addEventListener('click',async()=>{if(!confirm(t('confirmClearReports')))return;try{const changes={};for(const r of issues)changes['reports/'+r.owner+'/'+r.id]=null;if(Object.keys(changes).length)await patch(logChange(changes,'clear_reports','all'));toast(t('done'));route();}catch(e){toast(errorMessage(e));}});document.querySelectorAll('[data-verification-details]').forEach(b=>b.onclick=()=>{const v=verificationData?.[b.dataset.verificationDetails],u=users?.[b.dataset.verificationDetails]||{};if(!v)return;modal(`<h2>${t('verificationRequests')}</h2><div class="details-top"><img class="app-icon" src="${image(v.photo)}" alt=""><div><b>${esc(v.legalName||'')}</b><br><small>${esc(u.email||'')}</small></div></div><p>الاسم في الحساب: ${esc(u.name||'—')}</p><p>العمر: ${esc(v.age||'—')}</p><p>الهاتف: ${esc(v.phone||'—')}</p><p>موافقة ولي الأمر: ${v.guardianConsent?'نعم':'لا'}</p><p>حالة الحساب الحالية: ${u.verified?'موثق':'غير موثق'}</p><p>حالة الطلب: ${esc(v.status||'pending')}</p><p>تاريخ الطلب: ${v.createdAt?esc(new Date(v.createdAt).toLocaleString('ar')):'—'}</p>`);});document.querySelectorAll('[data-admin-app]').forEach(button=>button.onclick=()=>{const app=allApps?.[button.dataset.adminOwner]?.[button.dataset.adminApp];if(!app)return toast('تعذر تحميل بيانات التطبيق');const owner=users?.[button.dataset.adminOwner]||{};const keys=Array.isArray(app.keywords)?app.keywords:Object.values(app.keywords||{});modal(`<h2>${esc(app.name||'التطبيق')}</h2><div class="details-top"><img class="app-icon" src="${image(app.icon)}" alt=""><div><b>${esc(app.developer||owner.name||button.dataset.adminOwner)}</b><br><small>${esc(owner.email||'')}</small></div></div><p class="detail-description">${esc(app.description||'')}</p><p><b>الرابط:</b> <a href="${esc(url(app.url))}" target="_blank" rel="noopener noreferrer">${esc(app.url||'')}</a></p><p><b>الفئة:</b> ${esc(app.categoryLabel||app.category||'')}</p><p><b>الإصدار:</b> ${esc(app.version||'—')}</p><p><b>الكلمات المفتاحية:</b> ${keys.map(esc).join('، ')||'—'}</p><p><b>معرّف الناشر:</b> <code>${esc(button.dataset.adminOwner)}</code></p><div class="actions"><button id="adminOpenPublisher">عرض تطبيقات الناشر</button><a class="button" href="#details/${encodeURIComponent(button.dataset.adminApp)}">صفحة التطبيق</a></div>`);$('#adminOpenPublisher').onclick=()=>{close();openPublisherPage(owner.name||app.developer||'Web Store');};});form('#storeSettings',async b=>{await patch(logChange({settings:{name:b.name.trim(),tagline:b.tagline.trim()}},'store_settings','settings'));toast(t('done'));});
  document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=async()=>{const kind=b.dataset.kind,confirmKey=kind==='announcement'?'confirmDeleteNotice':kind==='rating'?'confirmDeleteRating':'confirm';if(!confirm(t(confirmKey)))return;b.disabled=true;try{const kind=b.dataset.kind,id=b.dataset.id,owner=b.dataset.owner,value=b.dataset.value;let changes={};
   if(kind==='delete'){changes['appOwners/'+id]=owner;changes['catalog/'+id]=null;changes['developerApps/'+owner+'/'+id+'/status']='blocked';changes['developerApps/'+owner+'/'+id+'/reviewNote']=S.lang==='ar'?'حُذف من المتجر بواسطة الإدارة':'Removed by administrator';Object.assign(changes,noticeChanges(owner,id,S.lang==='ar'?'إزالة تطبيق':'App removed',allApps?.[owner]?.[id]?.name||id));}
-  if(kind==='app'){const a=await read('developerApps/'+owner+'/'+id);if(!a)throw Error('App not found');if(value==='approved'&&users?.[owner]?.banned)throw Error(t('banned'));changes['developerApps/'+owner+'/'+id+'/status']=value;if(value==='approved'){const {status,reviewNote,...pub}=a;changes['catalog/'+id]={...pub,owner,developer:users?.[owner]?.name||'Developer'};}else changes['catalog/'+id]=null;}
-  if(kind==='ban'){Object.assign(changes,noticeChanges(id,'account',value==='true'?t('ban'):t('unban'),S.lang==='ar'?'تم تحديث حالة حسابك بواسطة الإدارة.':'Your account status was updated by the administrator.'));const banned=value==='true';changes['users/'+id+'/banned']=banned;if(banned){for(const a of apps.filter(a=>a.owner===id)){changes['appOwners/'+a.id]=id;changes['catalog/'+a.id]=null;changes['developerApps/'+id+'/'+a.id+'/status']='blocked';}}}
-  if(kind==='role')changes['users/'+id+'/role']=value;if(kind==='verifyAccount'){const verified=value==='true';changes['users/'+id+'/verified']=verified;for(const app of apps.filter(x=>x.owner===id)){changes['developerApps/'+id+'/'+app.id+'/verifiedDeveloper']=verified;changes['catalog/'+app.id+'/verifiedDeveloper']=verified;}Object.assign(changes,noticeChanges(id,'verification',verified?'تم توثيق حسابك':'تم إلغاء توثيق حسابك',verified?'أصبحت شارة التوثيق ظاهرة على حسابك وتطبيقاتك.':'تم إلغاء شارة التوثيق من حسابك وتطبيقاتك.'));if(kind==='verification'){
-  const uid=id;
-  const verified=value==='approved';
 
-  changes['verificationRequests/'+uid+'/status']=value;
-  changes['verificationRequests/'+uid+'/reviewedAt']=FB.serverTimestamp();
-  changes['users/'+uid+'/verified']=verified;
 
-  for(const app of apps.filter(x=>x.owner===uid)){
-    changes['developerApps/'+uid+'/'+app.id+'/verifiedDeveloper']=verified;
-    changes['catalog/'+app.id+'/verifiedDeveloper']=verified;
+  if(kind==='app'){
+    const a=await read('developerApps/'+owner+'/'+id);
+    if(!a)throw Error('App not found');
+    if(value==='approved'&&users?.[owner]?.banned)throw Error(t('banned'));
+    changes['developerApps/'+owner+'/'+id+'/status']=value;
+    if(value==='approved'){
+      const {status,reviewNote,...pub}=a;
+      changes['catalog/'+id]={...pub,owner,developer:users?.[owner]?.name||'Developer'};
+    }else{
+      changes['catalog/'+id]=null;
+    }
   }
 
-  Object.assign(
-    changes,
-    noticeChanges(
+  if(kind==='ban'){
+    Object.assign(changes,noticeChanges(id,'account',value==='true'?t('ban'):t('unban'),S.lang==='ar'?'تم تحديث حالة حسابك بواسطة الإدارة.':'Your account status was updated by the administrator.'));
+    const banned=value==='true';
+    changes['users/'+id+'/banned']=banned;
+    if(banned){
+      for(const a of apps.filter(a=>a.owner===id)){
+        changes['appOwners/'+a.id]=id;
+        changes['catalog/'+a.id]=null;
+        changes['developerApps/'+id+'/'+a.id+'/status']='blocked';
+      }
+    }
+  }
+
+  if(kind==='role'){
+    changes['users/'+id+'/role']=value;
+  }
+
+  if(kind==='verifyAccount'){
+    const verified=value==='true';
+    changes['users/'+id+'/verified']=verified;
+    for(const app of apps.filter(x=>x.owner===id)){
+      changes['developerApps/'+id+'/'+app.id+'/verifiedDeveloper']=verified;
+      changes['catalog/'+app.id+'/verifiedDeveloper']=verified;
+    }
+    Object.assign(changes,noticeChanges(
+      id,
+      'verification',
+      verified?'تم توثيق حسابك':'تم إلغاء توثيق حسابك',
+      verified?'أصبحت شارة التوثيق ظاهرة على حسابك وتطبيقاتك.':'تم إلغاء شارة التوثيق من حسابك وتطبيقاتك.'
+    ));
+  }
+
+  if(kind==='verification'){
+    const uid=id;
+    const verified=value==='approved';
+
+    changes['verificationRequests/'+uid+'/status']=value;
+    changes['verificationRequests/'+uid+'/reviewedAt']=FB.serverTimestamp();
+    changes['users/'+uid+'/verified']=verified;
+
+    for(const app of apps.filter(x=>x.owner===uid)){
+      changes['developerApps/'+uid+'/'+app.id+'/verifiedDeveloper']=verified;
+      changes['catalog/'+app.id+'/verifiedDeveloper']=verified;
+    }
+
+    Object.assign(changes,noticeChanges(
       uid,
       'verification',
       verified?'تم قبول طلب التوثيق':'تم رفض طلب التوثيق',
       verified
         ?'تم توثيق حسابك بنجاح.'
         :'تمت مراجعة طلبك. يمكنك تعديل بياناتك وإرسال طلب جديد.'
-    )
-  );
-}
-  if(kind==='update'){const r=await read('appUpdates/'+owner+'/'+id);if(!r||r.status!=='pending')throw Error('Request already reviewed');changes['appUpdates/'+owner+'/'+id+'/status']=value;if(value==='approved'){const a=await read('developerApps/'+owner+'/'+r.appId);if(!a||a.status!=='approved'||users?.[owner]?.banned)throw Error('App must be published and developer active');changes['developerApps/'+owner+'/'+r.appId+'/url']=r.url;changes['catalog/'+r.appId+'/url']=r.url;}}
-  if(kind==='report'){const reply=prompt(S.lang==='ar'?'اكتب رد الإدارة على البلاغ:':'Write the admin reply:');if(reply===null)throw Error('تم إلغاء الرد');const clean=reply.trim().slice(0,1000);if(!clean)throw Error('اكتب ردًا قبل الإرسال');changes['reports/'+owner+'/'+id+'/status']='resolved';changes['reports/'+owner+'/'+id+'/reply']=clean;changes['reports/'+owner+'/'+id+'/repliedAt']=FB.serverTimestamp();Object.assign(changes,noticeChanges(owner,'report',S.lang==='ar'?'رد الإدارة على بلاغك':'Admin replied to your report',clean));}if(kind==='announcement')changes['announcements/'+id]=null;if(kind==='rating')changes['ratings/'+id+'/'+owner]=null;await patch(logChange(changes,kind+'_'+(value||'resolved'),id));toast(t('done'));route();
- }catch(e){toast(errorMessage(e));b.disabled=false;}});
-}
+    ));
+  }
 
-function navigate(page){
+  if(kind==='update'){
+    const r=await read('appUpdates/'+owner+'/'+id);
+    if(!r||r.status!=='pending')throw Error('Request already reviewed');
+    changes['appUpdates/'+owner+'/'+id+'/status']=value;
+    if(value==='approved'){
+      const a=await read('developerApps/'+owner+'/'+r.appId);
+      if(!a||a.status!=='approved'||users?.[owner]?.banned)throw Error('App must be published and developer active');
+      changes['developerApps/'+owner+'/'+r.appId+'/url']=r.url;
+      changes['catalog/'+r.appId+'/url']=r.url;
+    }
+  }
+
+  if(kind==='report'){
+    const reply=prompt(S.lang==='ar'?'اكتب رد الإدارة على البلاغ:':'Write the admin reply:');
+    if(reply===null)throw Error('تم إلغاء الرد');
+    const clean=reply.trim().slice(0,1000);
+    if(!clean)throw Error('اكتب ردًا قبل الإرسال');
+    changes['reports/'+owner+'/'+id+'/status']='resolved';
+    changes['reports/'+owner+'/'+id+'/reply']=clean;
+    changes['reports/'+owner+'/'+id+'/repliedAt']=FB.serverTimestamp();
+    Object.assign(changes,noticeChanges(
+      owner,
+      'report',
+      S.lang==='ar'?'رد الإدارة على بلاغك':'Admin replied to your report',
+      clean
+    ));
+  }
+
+  if(kind==='announcement')changes['announcements/'+id]=null;
+  if(kind==='rating')changes['ratings/'+id+'/'+owner]=null;
+
+  await patch(logChange(changes,kind+'_'+(value||'resolved'),id));
+  toast(t('done'));
+  route();
+
+ }catch(e){
+  toast(errorMessage(e));
+  b.disabled=false;
+ }});
+}                                                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                                                
  const allowed=['store','library','developer','myapps','profile','about','admin','help','install-steps'];
  if(!allowed.includes(page)&&!/^app\/[-A-Za-z0-9_]+$/.test(page))return;
  const hash='#'+page;
