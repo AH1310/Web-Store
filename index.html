@@ -340,10 +340,25 @@ function renderViewer(a){
  const source=url(a.url);if(!source)throw Error(t('appUnavailable'));
  document.body.classList.add('viewing-app');
  const domain=new URL(source).hostname;
- $('#main').innerHTML=`<section class="app-viewer" id="viewerShell"><div class="viewer-toolbar"><div class="viewer-identity"><img src="${image(a.icon)}" alt=""><div><b>${esc(a.name)}</b><small title="${t('originalURL')}">${esc(domain)}</small></div></div><div class="actions"><button id="viewerReload" title="${t('reloadApp')}" aria-label="${t('reloadApp')}">↻</button><button id="viewerFullscreen" title="${t('fullScreen')}" aria-label="${t('fullScreen')}">⛶</button></div></div><div class="viewer-stage"><iframe id="appFrame" title="${esc(a.name)}" src="${esc(source)}" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads" allow="camera 'none'; microphone 'none'; geolocation 'none'" referrerpolicy="no-referrer"></iframe></div><div class="viewer-footer"><div><span id="viewerStatus" role="status">${t('viewerLoading')}</span><p>${t('viewerHelp')}</p></div><div class="viewer-extra-actions"><a class="button ghost" href="${esc(source)}" target="_blank" rel="noopener noreferrer">${t('openOutside')} ↗</a></div></div></section>`;
- const frame=$('#appFrame');frame.onload=()=>{if($('#viewerStatus'))$('#viewerStatus').textContent=t('viewer');};frame.onerror=()=>{if($('#viewerStatus'))$('#viewerStatus').textContent=t('viewerFailed');};
+ $('#main').innerHTML=`<section class="app-viewer" id="viewerShell">
+  <div class="viewer-toolbar">
+   <div class="viewer-identity"><img src="${image(a.icon)}" alt=""><div><b>${esc(a.name)}</b><small title="${t('originalURL')}">${esc(domain)}</small></div></div>
+   <div class="viewer-extra-actions">
+    <button id="viewerReload" title="${t('reloadApp')}" aria-label="${t('reloadApp')}">↻ ${t('reloadApp')}</button>
+    <button id="viewerFullscreen" title="${t('fullScreen')}" aria-label="${t('fullScreen')}">⛶ ${t('fullScreen')}</button>
+    <button id="viewerShare">${t('share')||'مشاركة'}</button>
+    <a class="button ghost" href="${esc(source)}" target="_blank" rel="noopener noreferrer">${t('openOutside')} ↗</a>
+   </div>
+  </div>
+  <div class="viewer-stage"><iframe id="appFrame" title="${esc(a.name)}" src="${esc(source)}" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads" allow="camera 'none'; microphone 'none'; geolocation 'none'" referrerpolicy="no-referrer"></iframe></div>
+  <div class="viewer-footer"><div><span id="viewerStatus" role="status">${t('viewerLoading')}</span><p>${t('viewerHelp')}</p></div></div>
+ </section>`;
+ const frame=$('#appFrame');
+ frame.onload=()=>{if($('#viewerStatus'))$('#viewerStatus').textContent=t('viewer');};
+ frame.onerror=()=>{if($('#viewerStatus'))$('#viewerStatus').textContent=t('viewerFailed');};
  $('#viewerReload').onclick=()=>{if($('#viewerStatus'))$('#viewerStatus').textContent=t('viewerLoading');frame.src=source;};
  $('#viewerFullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#viewerShell').requestFullscreen();}catch{toast(t('failed'));}};
+ $('#viewerShare').onclick=()=>shareApp?shareApp(a):null;
 }
 function featureStrip(){return `<div class="feature-strip">${[['library','f1','f1s'],['star','f2','f2s'],['shield','f3','f3s']].map(x=>`<div><i>${icon(x[0])}</i><div><b>${t(x[1])}</b><p>${t(x[2])}</p></div></div>`).join('')}</div>`;}
 
