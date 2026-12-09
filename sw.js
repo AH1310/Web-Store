@@ -1,4 +1,4 @@
-const CACHE = 'web-store-github-v171';
+const CACHE = '\g<1>mobile-share-pwa-v2';
 
 const FILES = [
   './',
