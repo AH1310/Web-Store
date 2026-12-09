@@ -98,8 +98,8 @@ img{ max-width:100%; height:auto; }
 @media(min-width:561px) and (max-width:900px){#main{padding-inline:18px}.app-grid,.apps-grid,#appGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Membership card inspired by the supplied Web Store reference */
-.membership-card-v2{width:min(100%,742px);aspect-ratio:742/496;max-width:742px;min-height:0;padding:18px;display:grid;grid-template-columns:31% 1fr;gap:16px;border:1px solid #168dff;border-radius:24px;background:radial-gradient(circle at 80% 12%,#0758b8 0,transparent 34%),radial-gradient(circle at 55% 90%,#063d91 0,transparent 42%),linear-gradient(125deg,#020b25,#03183b 58%,#020b22);box-shadow:0 0 24px #078dff55,inset 0 0 22px #0c65c955;direction:rtl}
-.membership-card-v2:before{content:"A";inset:22% 25% auto auto;font-size:clamp(100px,19vw,210px);font-style:italic;color:#168cff;opacity:.12;transform:rotate(-12deg)}
+.membership-card-v2{width:min(100%,742px);aspect-ratio:742/496;max-width:742px;min-height:0;padding:18px;display:grid;grid-template-columns:34% 1fr;gap:16px;border:1px solid #168dff;border-radius:24px;background:radial-gradient(circle at 80% 12%,#0758b8 0,transparent 34%),radial-gradient(circle at 55% 90%,#063d91 0,transparent 42%),linear-gradient(125deg,#020b25,#03183b 58%,#020b22);box-shadow:0 0 24px #078dff55,inset 0 0 22px #0c65c955;direction:rtl}
+.membership-card-v2:before{content:"";position:absolute;inset:18% 22% auto auto;width:48%;aspect-ratio:1;background:url('./logo.png') center/contain no-repeat;opacity:.13;filter:saturate(1.25);transform:rotate(-9deg);pointer-events:none;z-index:0}
 .membership-photo-panel{position:relative;z-index:1;min-width:0;min-height:0;border:3px solid #16a7ff;border-radius:22px;padding:5px;box-shadow:0 0 14px #00aaff, inset 0 0 12px #00aaff;overflow:hidden;background:#031638}
 .membership-photo-panel img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;border-radius:15px}
 .membership-content{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
@@ -108,7 +108,7 @@ img{ max-width:100%; height:auto; }
 .membership-brand b{font-size:clamp(15px,2.7vw,25px);line-height:1.2;color:#fff}
 .membership-brand b span{color:#18aaff}
 .membership-brand small{font-size:clamp(8px,1.3vw,11px);color:#b6d9ff}
-.membership-logo-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#14caff,#0755e9);font-size:42px;font-weight:900;font-style:italic;color:#061538;box-shadow:0 0 14px #008cff}
+.membership-logo-mark{width:66px;height:58px;display:grid;place-items:center;flex:none;border-radius:13px;background:linear-gradient(145deg,#14caff22,#0755e944);padding:4px;box-shadow:0 0 14px #008cff55}.membership-logo-mark img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 5px #008cff)}
 .membership-fields{display:grid;gap:5px}
 .membership-field{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:6px 10px;border:1px solid #167fe5aa;border-radius:12px;background:#03132ddd;box-shadow:inset 0 0 8px #087bdb22}
 .membership-field small{color:#13baff;font-weight:800;font-size:clamp(9px,1.5vw,13px);white-space:nowrap}
@@ -134,13 +134,24 @@ img{ max-width:100%; height:auto; }
  .membership-photo-panel{border-radius:13px;padding:3px}
  .membership-photo-panel img{border-radius:9px}
  .membership-brand{gap:5px}
- .membership-logo-mark{width:34px;height:34px;font-size:28px;border-radius:10px}
+ .membership-logo-mark{width:40px;height:36px;border-radius:9px}
  .membership-field{padding:4px 6px;border-radius:8px;gap:4px}
  .membership-verified{padding:4px 7px;gap:5px}
  .membership-shield{width:20px;height:20px;font-size:14px}
  .member-admin-profile{grid-template-columns:82px 1fr}
  .member-admin-profile>img{width:82px;height:100px}
 }
+
+
+/* Mobile immersive fallback for browsers that do not support element fullscreen */
+body.viewer-immersive{overflow:hidden!important;height:100dvh!important;overscroll-behavior:none}
+body.viewer-immersive .workspace>header,body.viewer-immersive .workspace>footer,body.viewer-immersive #sidebar,body.viewer-immersive #overlay{display:none!important}
+body.viewer-immersive .workspace{display:block!important;min-height:0!important;height:100dvh!important}
+body.viewer-immersive main,body.viewer-immersive .viewing-app main{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;max-width:none!important;min-height:0!important;margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;background:#020b18!important}
+body.viewer-immersive #viewerShell{width:100%!important;height:100%!important;min-height:0!important;border:0!important;border-radius:0!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important}
+body.viewer-immersive .viewer-stage{min-height:0!important;height:100%!important;overflow:hidden!important;touch-action:pan-x pan-y}
+body.viewer-immersive #appFrame{width:100%!important;height:100%!important;min-height:0!important}
+@media(max-width:760px){body.viewer-immersive .viewer-toolbar{padding:calc(7px + env(safe-area-inset-top)) 8px 7px!important}body.viewer-immersive .viewer-footer{padding:7px 9px calc(7px + env(safe-area-inset-bottom))!important}}
 
 </style><link rel="canonical" href="https://webstore.ah13-ar.com/"><meta property="og:url" content="https://webstore.ah13-ar.com/"><meta property="og:image" content="https://webstore.ah13-ar.com/logo.png"><meta name="twitter:image" content="https://webstore.ah13-ar.com/logo.png"></head><body>
 <div id="overlay" hidden></div><aside id="sidebar"><a class="brand" href="#store"><img src="./logo.png" alt="Web Store"><div><b>Web <span>Store</span></b><small data-t="space">عالم من التطبيقات</small></div></a><div class="side-label" data-t="explore">استكشف</div><nav><a href="#store" data-nav="store"><i data-icon="grid"></i><span data-t="store">الرئيسية</span></a><a href="#library" data-nav="library"><i data-icon="library"></i><span data-t="library">مكتبتي</span></a><a href="#developer" data-nav="developer"><i data-icon="plus"></i><span data-t="publish">نشر تطبيق</span></a><a href="#myapps" data-nav="myapps"><i data-icon="box"></i><span data-t="myapps">تطبيقاتي</span></a><div class="side-label" data-t="account">الحساب والمساعدة</div><a href="#profile" data-nav="profile"><i data-icon="user"></i><span data-t="profile">الملف الشخصي</span></a><a href="#about" data-nav="about"><i data-icon="info"></i><span data-t="about">حول المتجر</span></a><a href="#install-steps" data-nav="install-steps"><i data-icon="download"></i><span>خطوات التثبيت</span></a><a href="#help" data-nav="help"><i data-icon="life-buoy"></i><span>المساعدة والسياسات</span></a><a href="#notifications" id="sideNotifications"><i data-icon="bell"></i><span data-t="notifications">الإشعارات</span></a><a href="#theme" id="sideTheme"><i data-icon="moon"></i><span data-t="themeLabel">الوضع الليلي / النهاري</span></a><a href="#admin" data-nav="admin" id="adminNav" hidden><i data-icon="shield"></i><span data-t="admin">لوحة الإدارة</span></a></nav><div class="side-bottom"><div class="side-note"><i data-icon="spark"></i><b data-t="idea">عندك فكرة تستحق الانتشار؟</b><p data-t="ideaSub">انشر تطبيقك وخلّي العالم يكتشفه.</p><a class="button primary" href="#developer" data-t="start">ابدأ النشر</a></div><a class="developer-credit" href="https://ah13-ar.com" target="_blank" rel="noopener noreferrer"><img src="./logo.png" alt=""><div><small data-t="madeBy">مطور المتجر</small><b>AH13 <span>↗</span></b></div></a></div></aside>
@@ -287,11 +298,14 @@ async function setLibraryEntry(uid,appId,add){
   const f=await firebase(),ref=f.ref(f.db,'library/'+uid+'/'+appId),ledgerRef=f.ref(f.db,'appDownloads/'+appId+'/'+uid),wanted=!!add;
   const result=await f.runTransaction(ref,current=>{const had=current===true;if(had===wanted)return;return wanted?true:null;});
   if(!result.committed&&((result.snapshot?.val()===true)!==wanted))throw Error('تعذر حفظ التغيير في المكتبة على الخادم');
-  const ledger=await f.runTransaction(ledgerRef,current=>{const had=current===true;if(had===wanted)return;return wanted?true:null;});
-  if(!ledger.committed&&((ledger.snapshot?.val()===true)!==wanted))throw Error('تم تحديث المكتبة لكن تعذر مزامنة عداد الحساب؛ أعد المحاولة');
   const finalValue=result.snapshot?.val()===true;
   const lib={...(S.library||localLibrary(uid))};if(finalValue)lib[appId]=true;else delete lib[appId];S.library=lib;saveLocalLibrary(uid,lib);
-  S.downloads={...(S.downloads||{}),[appId]:{...(S.downloads?.[appId]||{})}};if(wanted)S.downloads[appId][uid]=true;else delete S.downloads[appId][uid];
+  // مزامنة عداد المكتبة عملية مساعدة؛ لا نفشل حفظ المكتبة إذا تعذر تحديث العداد.
+  try{
+   const ledger=await f.runTransaction(ledgerRef,current=>{const had=current===true;if(had===wanted)return;return wanted?true:null;});
+   if(ledger.committed){S.downloads={...(S.downloads||{}),[appId]:{...(S.downloads?.[appId]||{})}};if(wanted)S.downloads[appId][uid]=true;else delete S.downloads[appId][uid];}
+   else console.warn('Library saved, but appDownloads ledger was not synchronized',appId);
+  }catch(ledgerError){console.warn('Library saved, but appDownloads ledger failed',ledgerError);}
   refreshMetricDom(appId);return true;
  })();
  libraryPending.set(lock,job);try{return await job;}finally{if(libraryPending.get(lock)===job)libraryPending.delete(lock);}
@@ -508,18 +522,26 @@ $('#viewerBack').onclick=()=>{
   frame.src=source;
  };
 
- // ملء الشاشة
- $('#viewerFullscreen').onclick=async()=>{
-  try{
-   if(document.fullscreenElement){
-    await document.exitFullscreen();
-   }else{
-    await shell.requestFullscreen();
-   }
-  }catch(e){
-   toast(t('failed'));
-  }
+ // ملء الشاشة: Fullscreen API للأجهزة الداعمة، ووضع غامر بديل لـ iPhone وبعض المتصفحات.
+ const fullscreenButton=$('#viewerFullscreen');
+ const setImmersive=enabled=>{
+  document.body.classList.toggle('viewer-immersive',!!enabled);
+  fullscreenButton?.setAttribute('aria-pressed',String(!!enabled));
+  if(fullscreenButton){fullscreenButton.textContent=enabled?'⤢':'⛶';fullscreenButton.title=enabled?'إنهاء ملء الشاشة':'ملء الشاشة';}
  };
+ fullscreenButton.onclick=async()=>{
+  const immersive=document.body.classList.contains('viewer-immersive');
+  try{
+   if(document.fullscreenElement){await document.exitFullscreen();setImmersive(false);return;}
+   if(immersive){setImmersive(false);return;}
+   if(shell.requestFullscreen){await shell.requestFullscreen();setImmersive(false);}
+   else setImmersive(true);
+  }catch(e){setImmersive(true);}
+ };
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setImmersive(false);});
+ const leaveImmersive=()=>{if(document.body.classList.contains('viewer-immersive'))setImmersive(false);};
+ $('#viewerBack').addEventListener('click',leaveImmersive);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')leaveImmersive();},{once:false});
 
  // فتح التطبيق داخل المتجر
  $('#viewerOpenInside').onclick=()=>{
@@ -811,7 +833,7 @@ function membershipMarkup(card,ownerUid,isOwner=false){
  return `<article class="membership-card membership-card-v2" id="membershipVisual">
   <div class="membership-photo-panel"><img src="${photo}" alt="صورة صاحب البطاقة" loading="lazy"></div>
   <div class="membership-content">
-   <div class="membership-brand"><div class="membership-logo-mark">A</div><div><b>ويب ستور <span>Web Store</span></b><small>منصة عربية لاكتشاف التطبيقات</small></div></div>
+   <div class="membership-brand"><div class="membership-logo-mark"><img src="./logo.png" alt="شعار Web Store"></div><div><b>ويب ستور <span>Web Store</span></b><small>منصة عربية لاكتشاف التطبيقات</small></div></div>
    <div class="membership-fields">
     <div class="membership-field"><small>اسم المطور</small><b>${esc(u.name||'عضو Web Store')}</b></div>
     <div class="membership-field"><small>اسم المستخدم</small><b dir="ltr">${esc(u.username||u.handle||'—')}</b></div>
@@ -852,7 +874,7 @@ async function compressMemberPhoto(file){
  const bitmap=await createImageBitmap(file),maxW=520,maxH=620,scale=Math.min(maxW/bitmap.width,maxH/bitmap.height,1);
  const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
- const data=canvas.toDataURL('image/jpeg',.78);if(data.length>260000)throw Error('الصورة كبيرة؛ اختر صورة أصغر');return data;
+ let data=canvas.toDataURL('image/jpeg',.72);if(data.length>90000){const smaller=document.createElement('canvas');const factor=Math.min(1,420/canvas.width,500/canvas.height);smaller.width=Math.max(1,Math.round(canvas.width*factor));smaller.height=Math.max(1,Math.round(canvas.height*factor));smaller.getContext('2d').drawImage(canvas,0,0,smaller.width,smaller.height);data=smaller.toDataURL('image/jpeg',.58);}if(data.length>90000)throw Error('الصورة كبيرة؛ اختر صورة أصغر أو أقل دقة');return data;
 }
 async function requestMembership(){
  if(!requireAuth())return;
@@ -876,12 +898,38 @@ async function requestMembership(){
   toast('تم إرسال طلب بطاقة العضوية للإدارة');close();
  });
 }
-async function membershipSettings(){const card=await getMembership(S.user.id);if(!card||card.status!=='approved')return `<div class="panel"><h3>بطاقة العضوية</h3><p class="muted">${card?.status==='pending'?'طلب البطاقة قيد المراجعة.':'يمكنك التقدم بطلب للحصول على بطاقة عضوية Web Store.'}</p><button id="requestMembership" class="primary" ${card?.status==='pending'?'disabled':''}>طلب بطاقة عضوية</button></div>`;return `<div class="panel"><h3>بطاقة العضوية</h3>${membershipMarkup(card,S.user.id,true)}<label>طريقة ظهور البطاقة<select id="memberVisibility"><option value="private" ${card.visibility==='private'?'selected':''}>خاصة — بالرابط فقط</option><option value="public" ${card.visibility==='public'?'selected':''}>ظاهرة في ملفي الشخصي</option></select></label><p class="member-private-note">الخاصة لا تظهر في ملفك الشخصي، ويمكن فتحها عبر الرابط المباشر. إخفاء البطاقة لا يحذفها.</p></div>`;}
+async function requestMembershipUpdate(card){
+ if(!requireAuth())return;
+ const current=card||await getMembership(S.user.id);
+ if(!current||current.status!=='approved'){toast('لا توجد بطاقة عضوية نشطة لتحديثها');return;}
+ const pending=await read('membershipUpdateRequests/'+S.user.id).catch(()=>({}));
+ if(Object.values(pending||{}).some(x=>x?.status==='pending')){toast('لديك طلب تحديث قيد المراجعة بالفعل');return;}
+ modal(`<h2>طلب تحديث بيانات بطاقة العضوية</h2><form id="memberUpdateForm">
+  <label>الاسم الظاهر على البطاقة<input name="name" maxlength="70" required value="${esc(current.name||'')}"></label>
+  <label>العمر<input name="age" type="number" min="1" max="120" required value="${esc(String(current.age||''))}"></label>
+  <label>اسم المستخدم<input name="username" maxlength="30" required value="${esc(current.username||'')}"></label>
+  <label>تغيير الصورة الشخصية (اختياري)<input id="memberUpdatePhoto" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <div class="member-photo-preview" id="memberUpdatePreview"><img src="${image(current.photo||'./logo.png')}" alt="معاينة الصورة"><small>الصورة الحالية — ارفع صورة جديدة إذا أردت تغييرها</small></div>
+  <label>ملاحظات أو بيانات أخرى تريد تعديلها<textarea name="notes" maxlength="500" rows="3" placeholder="اكتب أي تعديل إضافي تطلبه من الإدارة"></textarea></label>
+  <p class="member-private-note">لن تتغير البطاقة أو رابطها إلا بعد مراجعة الإدارة والموافقة على الطلب.</p><p class="form-error" role="alert"></p><button class="primary" type="submit">إرسال طلب التحديث</button>
+ </form>`);
+ let updatedPhoto='';
+ $('#memberUpdatePhoto').onchange=async e=>{try{const f=e.target.files?.[0];if(!f){updatedPhoto='';return;}updatedPhoto=await compressMemberPhoto(f);$('#memberUpdatePreview').innerHTML=`<img src="${updatedPhoto}" alt="معاينة الصورة"><small>الصورة الجديدة المطلوبة</small>`;}catch(err){updatedPhoto='';e.target.value='';toast(errorMessage(err));}};
+ form('#memberUpdateForm',async b=>{
+  const age=Number(b.age);if(!Number.isInteger(age)||age<1||age>120)throw Error('العمر غير صالح');
+  const f=await firebase(),requestId=f.push(f.ref(f.db,'membershipUpdateRequests/'+S.user.id)).key;
+  const request={uid:S.user.id,requestId,name:b.name.trim(),age,username:String(b.username||'').trim().replace(/^@/,''),notes:String(b.notes||'').trim(),status:'pending',createdAt:FB.serverTimestamp()};
+  if(updatedPhoto)request.photo=updatedPhoto;
+  await write('membershipUpdateRequests/'+S.user.id+'/'+requestId,request);
+  toast('تم إرسال طلب تحديث البيانات إلى الإدارة');close();
+ });
+}
+async function membershipSettings(){const card=await getMembership(S.user.id);if(!card||card.status!=='approved')return `<div class="panel"><h3>بطاقة العضوية</h3><p class="muted">${card?.status==='pending'?'طلب البطاقة قيد المراجعة.':card?.status==='revoked'?'تم إلغاء إصدار بطاقتك. يمكنك التواصل مع الإدارة.':'يمكنك التقدم بطلب للحصول على بطاقة عضوية Web Store.'}</p><button id="requestMembership" class="primary" ${card?.status==='pending'?'disabled':''}>طلب بطاقة عضوية</button></div>`;const updates=await read('membershipUpdateRequests/'+S.user.id).catch(()=>({}));const last=Object.values(updates||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];return `<div class="panel"><h3>بطاقة العضوية</h3>${membershipMarkup(card,S.user.id,true)}<div class="actions"><button type="button" id="requestMemberUpdate">طلب تحديث المعلومات</button></div>${last?`<p class="member-private-note">آخر طلب تحديث: ${last.status==='pending'?'قيد المراجعة':last.status==='approved'?'تمت الموافقة':'مرفوض'}</p>`:''}<label>طريقة ظهور البطاقة<select id="memberVisibility"><option value="private" ${card.visibility==='private'?'selected':''}>خاصة — بالرابط فقط</option><option value="public" ${card.visibility==='public'?'selected':''}>ظاهرة في ملفي الشخصي</option></select></label><p class="member-private-note">الخاصة لا تظهر في ملفك الشخصي، ويمكن فتحها عبر الرابط المباشر. إخفاء البطاقة لا يحذفها.</p></div>`;}
 async function showMembership(token){const linkRecord=await read('membershipLinks/'+token).catch(()=>null);const uid=linkRecord?.uid||token;const card=linkRecord?.card||await getMembership(uid);if(!card||card.status!=='approved'){ $('#main').innerHTML='<div class="empty"><h3>بطاقة العضوية غير متاحة</h3></div>';return;}$('#main').innerHTML=`${heading('profile','')}${membershipMarkup(card,uid,S.user?.id===uid)}<div class="actions"><a class="button" href="#profile">العودة للملف الشخصي</a></div>`;bindMemberActions(uid,card);}
 async function showAppDashboard(appId){if(!S.user)return;const a=await read('developerApps/'+S.user.id+'/'+appId);if(!a||a.owner&&a.owner!==S.user.id)throw Error('لا تملك صلاحية عرض إحصائيات هذا التطبيق');const metrics=await readMetrics(appId)||{},downloads=appDownloads({id:appId}),opens=appUses(appId),history=Array.isArray(a.versionHistory)?a.versionHistory:[],changeLog=list(await read('appChangeLog/'+appId).catch(()=>({}))).sort((x,y)=>(y.at||0)-(x.at||0)),published=a.createdAt||a.publishedAt,updated=a.updatedAt||history.at(-1)?.createdAt;const dates=(v)=>v?new Date(v).toLocaleString('ar-EG'):'غير مسجل';$('#main').innerHTML=`${heading('لوحة إحصائيات التطبيق',a.name)}<section class="panel"><div class="app-top"><img class="app-icon" src="${image(a.icon)}" alt=""><div><h2>${esc(a.name)}</h2><small class="muted">${esc(a.developer||S.user.name)}</small></div></div><div class="analytics-grid"><div class="stat"><b>${downloads}</b><span>إضافات المكتبة (ليست تثبيتات مؤكدة)</span></div><div class="stat"><b>${opens}</b><span>مرات فتح التطبيق المسجلة</span></div><div class="stat"><b>${Number(metrics.pageViews)||0}</b><span>مشاهدات التفاصيل المسجلة</span></div><div class="stat"><b>${history.length+1}</b><span>الإصدارات المسجلة</span></div></div><hr><p><b>تاريخ النشر:</b> ${dates(published)}</p><p><b>آخر تعديل:</b> ${dates(updated)}</p><p><b>الإصدار الحالي:</b> ${esc(a.version||'غير محدد')}</p><p><b>الرابط:</b> <a href="${esc(url(a.url))}" target="_blank" rel="noopener">فتح التطبيق</a></p></section><section class="panel"><h3>سجل الإصدارات والتعديلات</h3>${changeLog.length?changeLog.map(v=>`<article class="review"><b>${esc(v.version||'تحديث')}</b><small class="muted">${dates(v.at)}</small><p>${esc(v.notes||'تم تحديث بيانات التطبيق')}</p><small class="muted">الحقول: ${esc((v.changedFields||[]).join('، '))}</small></article>`).join(''):history.length?history.slice().reverse().map(v=>`<article class="review"><b>${esc(v.version||'تحديث')}</b><small class="muted">${dates(v.createdAt)}</small><p>${esc(v.notes||v.releaseNotes||'تم تحديث بيانات التطبيق')}</p></article>`).join(''):'<p class="muted">لا يوجد سجل تغييرات سابق محفوظ لهذا التطبيق.</p>'}</section><p class="member-private-note">ملاحظة: أرقام التنزيلات الحالية تمثل إضافات المكتبة المسجلة، ولا تثبت تثبيت PWA أو تنزيل التطبيق على الجهاز. مرات الفتح تُحسب وفق تسجيل المتجر وقد تتأثر بقيود الاتصال.</p><a class="button" href="#myapps">العودة إلى تطبيقاتي</a>`;}
 // Extend existing profile screen without replacing its original account controls.
 const originalProfilePage=profilePage;
-profilePage=async function(){originalProfilePage();const panel=await membershipSettings();const side=document.querySelector('#main .two>section:last-child');if(side)side.insertAdjacentHTML('beforeend',panel);const memberCard=await getMembership(S.user.id).catch(()=>null);if(memberCard?.status==='approved')bindMemberActions(S.user.id,memberCard);$('#requestMembership')?.addEventListener('click',requestMembership);$('#memberVisibility')?.addEventListener('change',async e=>{try{await write(memberRoot+'/'+S.user.id+'/visibility',e.target.value);toast('تم تحديث خصوصية البطاقة');}catch(err){toast(errorMessage(err));}});};
+profilePage=async function(){originalProfilePage();const panel=await membershipSettings();const side=document.querySelector('#main .two>section:last-child');if(side)side.insertAdjacentHTML('beforeend',panel);const memberCard=await getMembership(S.user.id).catch(()=>null);if(memberCard?.status==='approved')bindMemberActions(S.user.id,memberCard);$('#requestMembership')?.addEventListener('click',requestMembership);$('#requestMemberUpdate')?.addEventListener('click',async()=>requestMembershipUpdate(await getMembership(S.user.id)));$('#memberVisibility')?.addEventListener('change',async e=>{try{await write(memberRoot+'/'+S.user.id+'/visibility',e.target.value);toast('تم تحديث خصوصية البطاقة');}catch(err){toast(errorMessage(err));}});};
 // Extend app cards and profile page event handling.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-app-dashboard]');if(b){e.preventDefault();showAppDashboard(b.dataset.appDashboard).catch(err=>toast(errorMessage(err)));}});
 
@@ -903,7 +951,32 @@ $('#shareHomeLink')?.addEventListener('click',e=>{e.preventDefault();shareHomePa
 $('#install').onclick=()=>showInstallSteps();
 
 const originalAdminPage=adminPage;
-adminPage=async function(version){await originalAdminPage(version);const requests=await read(memberReqRoot).catch(()=>({}));const rows=list(requests).filter(r=>r.status==='pending');const html=`<details class="panel"><summary>طلبات بطاقات العضوية (${rows.length})</summary>${rows.length?rows.map(r=>`<article class="review"><div class="member-admin-profile"><img src="${image(r.photo||'./logo.png')}" alt="صورة مقدم الطلب"><div><b>${esc(r.name||'عضو')}</b><p>العمر: ${r.age?esc(String(r.age))+' سنة':'غير محدد'} · اسم المستخدم: ${esc(r.username||'—')}</p><small class="muted">UID: <code>${esc(r.uid||r.id)}</code></small><div class="actions"><button type="button" data-member-details="${esc(r.uid||r.id)}">عرض بيانات الحساب والتطبيقات</button><button type="button" data-member-approve="${esc(r.uid||r.id)}">الموافقة وإصدار البطاقة</button><button type="button" class="danger" data-member-reject="${esc(r.uid||r.id)}">رفض الطلب</button></div></div></div></article>`).join(''):'<p class="muted">لا توجد طلبات معلقة.</p>'}</details>`;$('#main').insertAdjacentHTML('beforeend',html);document.querySelectorAll('[data-member-details]').forEach(b=>b.onclick=async()=>{
+adminPage=async function(version){await originalAdminPage(version);const requests=await read(memberReqRoot).catch(()=>({}));const updateRequests=await read('membershipUpdateRequests').catch(()=>({}));const updateRows=Object.entries(updateRequests||{}).flatMap(([uid,items])=>Object.entries(items||{}).filter(([id,r])=>r?.status==='pending').map(([id,r])=>({uid,id,...r})));const rows=list(requests).filter(r=>r.status==='pending');const html=`<details class="panel"><summary>طلبات بطاقات العضوية (${rows.length})</summary>${rows.length?rows.map(r=>`<article class="review"><div class="member-admin-profile"><img src="${image(r.photo||'./logo.png')}" alt="صورة مقدم الطلب"><div><b>${esc(r.name||'عضو')}</b><p>العمر: ${r.age?esc(String(r.age))+' سنة':'غير محدد'} · اسم المستخدم: ${esc(r.username||'—')}</p><small class="muted">UID: <code>${esc(r.uid||r.id)}</code></small><div class="actions"><button type="button" data-member-details="${esc(r.uid||r.id)}">عرض بيانات الحساب والتطبيقات</button><button type="button" data-member-approve="${esc(r.uid||r.id)}">الموافقة وإصدار البطاقة</button><button type="button" class="danger" data-member-reject="${esc(r.uid||r.id)}">رفض الطلب</button></div></div></div></article>`).join(''):'<p class="muted">لا توجد طلبات معلقة.</p>'}</details>`;$('#main').insertAdjacentHTML('beforeend',html);
+ const updateHtml=`<details class="panel"><summary>طلبات تحديث بيانات العضوية (${updateRows.length})</summary>${updateRows.length?updateRows.map(r=>`<article class="review"><div class="member-admin-profile"><img src="${image(r.photo||'./logo.png')}" alt="صورة العضو"><div><b>${esc(r.name||'عضو')}</b><p>العمر: ${esc(String(r.age||'—'))} · اسم المستخدم: ${esc(r.username||'—')}</p><p>${esc(r.notes||'لا توجد ملاحظات إضافية')}</p><small class="muted">UID: <code>${esc(r.uid)}</code></small><div class="actions"><button type="button" data-member-update-approve="${esc(r.uid)}" data-update-id="${esc(r.id)}">موافقة وتحديث البطاقة</button><button type="button" class="danger" data-member-update-reject="${esc(r.uid)}" data-update-id="${esc(r.id)}">رفض الطلب</button></div></div></div></article>`).join(''):'<p class="muted">لا توجد طلبات تحديث معلقة.</p>'}</details>`;$('#main').insertAdjacentHTML('beforeend',updateHtml);
+ // اقرأ البطاقات واحدةً واحدةً؛ قواعد العضوية تمنح المشرف صلاحية القراءة على مستوى العضو وليس بالضرورة على جذر المسار.
+ const issuedCards={};
+ await Promise.all(Object.entries(requests||{}).filter(([uid,r])=>['approved','revoked'].includes(r?.status)).map(async([uid])=>{const card=await read(memberRoot+'/'+uid).catch(()=>null);if(card)issuedCards[uid]=card;}));
+ const issuedRows=Object.entries(issuedCards).map(([uid,c])=>({uid,...c}));
+ const issuedHtml=`<details class="panel"><summary>البطاقات الصادرة وإدارة الإلغاء (${issuedRows.length})</summary>${issuedRows.length?issuedRows.map(c=>`<article class="review"><div class="member-admin-profile"><img src="${image(c.photo||'./logo.png')}" alt="صورة صاحب البطاقة"><div><b>${esc(c.name||'عضو')}</b><p>رقم العضوية: <code>${esc(c.memberNumber||'—')}</code> · الحالة: ${esc(c.status||'—')}</p><small class="muted">UID: <code>${esc(c.uid||c.id||'')}</code></small><div class="actions"><button type="button" data-issued-details="${esc(c.uid||c.id||'')}">عرض بيانات العضو</button>${c.status==='approved'?`<button type="button" class="danger" data-member-revoke="${esc(c.uid||c.id||'')}">إلغاء إصدار البطاقة</button>`:''}</div></div></div></article>`).join(''):'<p class="muted">لا توجد بطاقات صادرة.</p>'}</details>`;
+ $('#main').insertAdjacentHTML('beforeend',issuedHtml);
+ document.querySelectorAll('[data-member-revoke]').forEach(b=>b.onclick=async()=>{const uid=b.dataset.memberRevoke;if(!uid||!confirm('هل تريد إلغاء إصدار بطاقة هذا العضو؟ سيتم تعطيل رابط البطاقة وQR.'))return;b.disabled=true;try{const card=issuedCards[uid]||{};const changes={};changes[memberRoot+'/'+uid+'/status']='revoked';if(card.publicToken)changes['membershipLinks/'+card.publicToken]=null;changes[memberReqRoot+'/'+uid+'/status']='revoked';await patch(changes);toast('تم إلغاء إصدار البطاقة وتعطيل رابطها');await adminPage(++routeVersion);}catch(err){toast(errorMessage(err));b.disabled=false;}});
+ document.querySelectorAll('[data-member-update-approve]').forEach(b=>b.onclick=async()=>{
+ const uid=b.dataset.memberUpdateApprove,id=b.dataset.updateId,request=updateRequests?.[uid]?.[id];if(!request)return;
+ if(!confirm('الموافقة على التعديلات وتحديث بطاقة العضوية؟'))return;b.disabled=true;
+ try{
+  const card=await read(memberRoot+'/'+uid);if(!card||card.status!=='approved')throw Error('بطاقة العضوية غير نشطة');
+  const updated={...card,name:request.name,age:request.age,username:request.username,updatedAt:Date.now()};if(request.photo)updated.photo=request.photo;
+  const changes={};changes[memberRoot+'/'+uid]=updated;changes['membershipUpdateRequests/'+uid+'/'+id+'/status']='approved';changes['membershipUpdateRequests/'+uid+'/'+id+'/reviewedAt']=FB.serverTimestamp();
+  if(card.publicToken)changes['membershipLinks/'+card.publicToken+'/card']=updated;
+  await patch(changes);toast('تم تحديث بطاقة العضوية بنجاح');await adminPage(++routeVersion);
+ }catch(err){toast(errorMessage(err));b.disabled=false;}
+});
+document.querySelectorAll('[data-member-update-reject]').forEach(b=>b.onclick=async()=>{
+ const uid=b.dataset.memberUpdateReject,id=b.dataset.updateId;if(!confirm('رفض طلب تحديث البيانات؟'))return;b.disabled=true;
+ try{await patch({['membershipUpdateRequests/'+uid+'/'+id+'/status']:'rejected',['membershipUpdateRequests/'+uid+'/'+id+'/reviewedAt']:FB.serverTimestamp()});toast('تم رفض طلب التحديث');await adminPage(++routeVersion);}catch(err){toast(errorMessage(err));b.disabled=false;}
+});
+document.querySelectorAll('[data-issued-details]').forEach(b=>b.onclick=async()=>{const uid=b.dataset.issuedDetails;try{const [account,appsData]=await Promise.all([read('users/'+uid).catch(()=>null),read('developerApps/'+uid).catch(()=>({}))]);const apps=Object.entries(appsData||{}).map(([id,a])=>({id,...a}));modal(`<h2>ملف العضو</h2><div class="member-admin-profile"><img src="${image(issuedCards[uid]?.photo||account?.photo||'./logo.png')}" alt="صورة العضو"><div><h3>${esc(issuedCards[uid]?.name||account?.name||'عضو')}</h3><p>العمر: ${esc(String(issuedCards[uid]?.age||'غير محدد'))}</p><p>اسم المستخدم: ${esc(issuedCards[uid]?.username||'—')}</p><p>البريد: ${esc(account?.email||'غير متاح')}</p><p>UID: <code>${esc(uid)}</code></p><p>حالة البطاقة: ${esc(issuedCards[uid]?.status||'—')}</p></div></div><h3>تطبيقات العضو (${apps.length})</h3>${apps.map(a=>`<article class="review"><b>${esc(a.name||'تطبيق')}</b><p>${esc(a.status||'—')}</p><a href="${esc(url(a.url||''))}" target="_blank" rel="noopener">فتح رابط التطبيق</a></article>`).join('')||'<p>لا توجد تطبيقات.</p>'}`);}catch(err){toast(errorMessage(err));}});
+ document.querySelectorAll('[data-member-details]').forEach(b=>b.onclick=async()=>{
  const uid=b.dataset.memberDetails,request=requests[uid];if(!request)return;
  try{
   const [account,appsData]=await Promise.all([read('users/'+uid).catch(()=>null),read('developerApps/'+uid).catch(()=>({}))]);
